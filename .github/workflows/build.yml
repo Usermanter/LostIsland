@@ -1,0 +1,139 @@
+name: Build APK
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "v*"
+    branches:
+      - main
+
+env:
+  GODOT_VERSION: "4.3"
+  GODOT_RELEASE: "4.3-stable"
+  EXPORT_NAME: "Android"
+  PACKAGE: "com.lostisland.game"
+
+jobs:
+  build:
+    name: Build Android APK
+    runs-on: ubuntu-22.04
+    timeout-minutes: 90
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Cache Godot editor + export templates
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/godot-bin
+            ~/.local/share/godot/export_templates
+          key: godot-${{ env.GODOT_RELEASE }}-tpl-v2
+
+      - name: Install Godot editor and export templates
+        run: |
+          set -euo pipefail
+          mkdir -p ~/godot-bin
+          if [ ! -x ~/godot-bin/godot ]; then
+            echo "==> downloading Godot ${{ env.GODOT_RELEASE }}"
+            curl -fL --retry 5 --retry-delay 5 -o /tmp/godot.zip \
+              "https://github.com/godotengine/godot/releases/download/${{ env.GODOT_RELEASE }}/Godot_v${{ env.GODOT_RELEASE }}_linux.x86_64.zip"
+            unzip -q -o /tmp/godot.zip -d ~/godot-bin
+            mv ~/godot-bin/Godot_v${{ env.GODOT_RELEASE }}_linux.x86_64 ~/godot-bin/godot
+            chmod +x ~/godot-bin/godot
+          fi
+          ~/godot-bin/godot --version
+
+          TPL_DIR="$HOME/.local/share/godot/export_templates/${{ env.GODOT_VERSION }}.stable"
+          if [ ! -f "$TPL_DIR/android_release.apk" ]; then
+            echo "==> downloading export templates"
+            mkdir -p "$TPL_DIR"
+            curl -fL --retry 5 --retry-delay 5 -o /tmp/tpl.tpz \
+              "https://github.com/godotengine/godot/releases/download/${{ env.GODOT_RELEASE }}/Godot_v${{ env.GODOT_RELEASE }}_export_templates.tpz"
+            unzip -q -o /tmp/tpl.tpz -d /tmp/tplx
+            cp -f /tmp/tplx/templates/* "$TPL_DIR/"
+            rm -rf /tmp/tplx /tmp/tpl.tpz
+          fi
+          ls -lh "$TPL_DIR" | head -20
+
+      - name: Setup JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: "platform-tools platforms;android-34 build-tools;34.0.0 ndk;23.2.8568313"
+
+      - name: Generate release keystore
+        run: |
+          set -euo pipefail
+          cd "$GITHUB_WORKSPACE"
+          if [ ! -f release.keystore ]; then
+            keytool -genkeypair -v \
+              -keystore release.keystore -alias lostisland \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -storepass lostisland2024 -keypass lostisland2024 \
+              -dname "CN=LostIsland, OU=Game, O=LostIsland, L=NA, ST=NA, C=CN"
+          fi
+          ls -l release.keystore
+
+      - name: Import project
+        run: |
+          set -euo pipefail
+          cd "$GITHUB_WORKSPACE"
+          ~/godot-bin/godot --headless --path . --import 2>&1 | tail -40 || true
+
+      - name: Export APK
+        run: |
+          set -euo pipefail
+          cd "$GITHUB_WORKSPACE"
+          mkdir -p build
+          export ANDROID_HOME="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          export ANDROID_SDK_ROOT="$ANDROID_HOME"
+          ~/godot-bin/godot --headless --path . --export-release "Android" build/game.apk 2>&1 | tail -60
+          test -f build/game.apk && ls -lh build/game.apk
+
+      - name: Sign + align APK (safety pass)
+        run: |
+          set -euo pipefail
+          cd "$GITHUB_WORKSPACE"
+          BT="$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)"
+          "$BT/zipalign" -f -p 4 build/game.apk build/game.aligned.apk
+          "$BT/apksigner" sign --ks release.keystore --ks-key-alias lostisland \
+            --ks-pass pass:lostisland2024 --key-pass pass:lostisland2024 \
+            --out build/game.signed.apk build/game.aligned.apk
+          "$BT/apksigner" verify --print-certs build/game.signed.apk | head -10
+          mv -f build/game.signed.apk build/game.apk
+          rm -f build/game.aligned.apk
+          ls -lh build/game.apk
+          unzip -l build/game.apk | grep -E "lib/(arm64-v8a|armeabi-v7a)/" | head -10
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: game-apk
+          path: build/game.apk
+          if-no-files-found: error
+
+      - name: Attach APK to Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: build/game.apk
+          name: "LostIsland ${{ github.ref_name }}"
+          body: |
+            荒岛：别往北岸飞 — ${{ github.ref_name }}
+
+            下载 `game.apk` 安装即可。
+            - 手柄：支持热插拔，设置页可重映射按键
+            - 无手柄：自动启用触屏虚拟按键
+            - 局域网：主菜单 → 多人游戏
+          draft: false
+          prerelease: false
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

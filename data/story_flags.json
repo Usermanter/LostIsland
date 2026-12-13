@@ -1,0 +1,41 @@
+{
+  "version": 3,
+  "warning_text": "别往北岸飞。",
+  "phases": [
+    {"id": "beach",    "name": "醒来",     "enter": ["flag:awake"],                       "next": "survival"},
+    {"id": "survival", "name": "活下去",   "enter": ["flag:has_axe", "flag:has_fire"],    "next": "explore"},
+    {"id": "explore",  "name": "痕迹",     "enter": ["clues>=2", "flag:has_shelter"],     "next": "cross"},
+    {"id": "cross",    "name": "渡海",     "enter": ["flag:raft_built", "clues>=4"],      "next": "build"},
+    {"id": "build",    "name": "造机",     "enter": ["flag:heli_frame", "flag:heli_engine", "flag:heli_rotor"], "next": "final"},
+    {"id": "final",    "name": "北岸",     "enter": ["flag:heli_built"],                  "next": ""}
+  ],
+  "flags": [
+    {"id": "awake",          "desc": "在沙滩醒来"},
+    {"id": "has_axe",        "desc": "做出石斧"},
+    {"id": "has_knife",      "desc": "做出小刀"},
+    {"id": "has_fire",       "desc": "点燃火堆"},
+    {"id": "has_shelter",    "desc": "搭好庇护所"},
+    {"id": "raft_built",     "desc": "造出木筏"},
+    {"id": "boat_built",     "desc": "造出小船"},
+    {"id": "heli_frame",     "desc": "直升机骨架"},
+    {"id": "heli_engine",    "desc": "装上发动机"},
+    {"id": "heli_rotor",     "desc": "装上旋翼"},
+    {"id": "heli_built",     "desc": "直升机完工"},
+    {"id": "saw_north_fog",  "desc": "见过北岸的雾"},
+    {"id": "heard_warning",  "desc": "听过「别往北岸飞」"},
+    {"id": "found_wreck",    "desc": "雾里见过客机残骸"}
+  ],
+  "clues": [
+    {"id": "diary_1", "title": "旧日记·其一", "kind": "diary",
+     "text": ["纸页被盐泡硬了，字迹却清楚：", "「第三次了。木筏不行，改成飞机也没用。」", "「别往北岸飞。」"]},
+    {"id": "diary_2", "title": "旧日记·其二", "kind": "diary",
+     "text": ["后面几页只剩一句话反复写：", "「又是同一片雾。」", "「又是同一架客机。」"]},
+    {"id": "photo",   "title": "破损照片", "kind": "photo",
+     "text": ["一张烧掉半边的照片。", "照片里有人在造一架很丑的飞行器。", "背面写着：第 4 次尝试。"]},
+    {"id": "tape",    "title": "录音带", "kind": "tape",
+     "text": ["磁带沙沙响了三秒。", "「如果你听到这个，说明你也想飞出去。」", "「我飞过北岸了。然后我听见了引擎声。」", "「别往北岸飞。」"]},
+    {"id": "log_north","title": "北岛值日志", "kind": "diary",
+     "text": ["一页被撕下来的航行日志。", "「北岸的雾不是天气，是位置。」", "「它一直在那里等下一架飞机。」"]}
+  ],
+  "fog_zone": {"clues_for_ending": 3, "ending_requires": "flag:heli_built", "warning_text": "别往北岸飞。"}
+}

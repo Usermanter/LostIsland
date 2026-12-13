@@ -1,0 +1,63 @@
+{
+  "player": {
+    "path": "player.png",
+    "fw": 16,
+    "fh": 24,
+    "frames": 12,
+    "idle": [
+      0,
+      1
+    ],
+    "walk": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "jump": [
+      8
+    ],
+    "fall": [
+      9
+    ],
+    "swing": [
+      10,
+      11
+    ]
+  },
+  "tiles": {
+    "path": "tiles.png",
+    "size": 16,
+    "names": [
+      "grass",
+      "dirt",
+      "stone",
+      "sand",
+      "wood",
+      "leaf",
+      "water_a",
+      "water_b",
+      "ore_metal",
+      "ore_stone",
+      "cobble",
+      "plant"
+    ]
+  },
+  "props": {
+    "path": "props.png",
+    "w": 48,
+    "h": 64,
+    "names": [
+      "tree",
+      "palm",
+      "campfire_a",
+      "campfire_b",
+      "shelter",
+      "wreck",
+      "raft",
+      "heli"
+    ]
+  }
+}

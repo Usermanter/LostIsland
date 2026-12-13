@@ -1,0 +1,21 @@
+{
+  "categories": ["tool", "fire", "build", "water", "air"],
+  "recipes": [
+    {"id":"stone_axe","name":"石斧","cat":"tool","cost":{"wood":3,"stone":2,"fiber":2},"flag":"has_axe","desc":"砍树更快"},
+    {"id":"knife","name":"小刀","cat":"tool","cost":{"wood":1,"stone":2},"flag":"has_knife","desc":"割藤、剥皮"},
+    {"id":"campfire","name":"火堆","cat":"fire","cost":{"wood":4,"stone":6},"flag":"has_fire","desc":"夜间安全·可烹饪"},
+    {"id":"shelter","name":"简易庇护所","cat":"build","cost":{"wood":10,"leaf":6,"fiber":4},"flag":"has_shelter","desc":"过夜不扣体力"},
+    {"id":"raft","name":"木筏","cat":"water","cost":{"wood":14,"fiber":6,"plastic":4},"flag":"raft_built","desc":"可渡到近岛"},
+    {"id":"boat","name":"小船","cat":"water","cost":{"wood":20,"metal":6,"fiber":8},"flag":"boat_built","desc":"渡海更稳"},
+    {"id":"heli_frame","name":"机身骨架","cat":"air","cost":{"metal":14,"wood":8},"flag":"heli_frame","desc":"直升机第一步"},
+    {"id":"heli_engine","name":"发动机","cat":"air","cost":{"engine":1,"metal":8,"circuit":2},"flag":"heli_engine","desc":"装到骨架上"},
+    {"id":"heli_rotor","name":"旋翼","cat":"air","cost":{"rotor":2,"metal":6},"flag":"heli_rotor","desc":"装到骨架上"},
+    {"id":"heli","name":"简陋直升机","cat":"air","cost":{"heli_frame":1,"heli_engine":1,"heli_rotor":1,"fuel":2},"flag":"heli_built","desc":"飞向北岸"}
+  ],
+  "items": {
+    "wood":"木材","stone":"石块","fiber":"纤维","leaf":"树叶","plastic":"塑料",
+    "metal":"金属片","berry":"浆果","fish":"烤鱼","water":"净水",
+    "engine":"发动机","rotor":"旋翼残片","circuit":"电路板","fuel":"燃油",
+    "heli_frame":"机身骨架","heli_engine":"成品发动机","heli_rotor":"成品旋翼"
+  }
+}
