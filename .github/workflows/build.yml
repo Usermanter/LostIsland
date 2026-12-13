@@ -65,7 +65,13 @@ jobs:
         with:
           packages: "platform-tools platforms;android-34 build-tools;34.0.0 ndk;23.2.8568313"
 
-      - name: Configure Godot editor settings
+      - name: Import project
+        run: |
+          set -euo pipefail
+          ~/godot-bin/godot --headless --path . --import 2>&1 | tail -20 || true
+          test -d .godot && echo "import ok"
+
+      - name: Configure Godot editor settings (after import)
         run: |
           set -euo pipefail
           CFG="$HOME/.config/godot"
@@ -79,11 +85,19 @@ jobs:
           echo "----- $F"
           cat "$F"
 
-      - name: Import project
+      - name: Diagnose environment
         run: |
           set -euo pipefail
-          ~/godot-bin/godot --headless --path . --import 2>&1 | tail -20 || true
-          test -d .godot && echo "import ok"
+          echo "=== HOME=$HOME"
+          ls -l "$HOME/.config/godot/" || true
+          echo "=== settings file:"
+          cat "$HOME/.config/godot/editor_settings-4.3.tres" | grep -i "android\|java" || echo "(no android keys!)"
+          echo "=== sdk:"
+          ls "$ANDROID_HOME" || true
+          ls "$ANDROID_HOME/platforms" || true
+          ls "$ANDROID_HOME/build-tools" || true
+          echo "=== jdk:"
+          ls "$JAVA_HOME/bin/java" || true
 
       - name: Export APK (unsigned)
         run: |
@@ -96,7 +110,8 @@ jobs:
           set -e
           echo "=== rc=$RC"
           grep -i -B2 -A8 "configuration error" /tmp/export.log | head -60 || true
-          tail -25 /tmp/export.log
+          echo "########## FULL EXPORT LOG ##########"
+          cat /tmp/export.log
           exit $RC
 
       - name: Zipalign + Sign APK
