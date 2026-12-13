@@ -12,6 +12,9 @@ env:
   GODOT_VERSION: "4.3"
   GODOT_RELEASE: "4.3-stable"
 
+permissions:
+  contents: write
+
 jobs:
   build:
     name: Build Android APK
@@ -118,14 +121,21 @@ jobs:
         run: |
           set -euo pipefail
           test -f build/game.apk || { echo "ERROR: no apk produced"; exit 1; }
-          keytool -genkeypair -v -keystore "$GITHUB_WORKSPACE/release.keystore" -alias lostisland \
-            -keyalg RSA -keysize 2048 -validity 10000 \
-            -storepass lostisland2024 -keypass lostisland2024 \
-            -dname "CN=LostIsland, OU=Game, O=LostIsland, L=NA, ST=NA, C=CN"
+          # 固定签名密钥（随仓库分发），保证后续版本可覆盖安装、更新器可直装
+          if [ -f "$GITHUB_WORKSPACE/lostisland.keystore" ]; then
+            KS="$GITHUB_WORKSPACE/lostisland.keystore"
+            echo "using committed keystore"
+          else
+            KS="$GITHUB_WORKSPACE/release.keystore"
+            keytool -genkeypair -v -keystore "$KS" -alias lostisland \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -storepass lostisland2024 -keypass lostisland2024 \
+              -dname "CN=LostIsland, OU=Game, O=LostIsland, L=NA, ST=NA, C=CN"
+          fi
           BT="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
           echo "build-tools: $BT"
           "$BT/zipalign" -f -p 4 build/game.apk build/game.aligned.apk
-          "$BT/apksigner" sign --ks "$GITHUB_WORKSPACE/release.keystore" --ks-key-alias lostisland \
+          "$BT/apksigner" sign --ks "$KS" --ks-key-alias lostisland \
             --ks-pass pass:lostisland2024 --key-pass pass:lostisland2024 \
             --out build/game.signed.apk build/game.aligned.apk
           "$BT/apksigner" verify --print-certs build/game.signed.apk | head -6
