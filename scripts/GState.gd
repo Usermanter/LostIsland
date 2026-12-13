@@ -3,7 +3,7 @@ extends Node
 ## 持有：模式、种子、时间、生存数值、背包、叙事状态
 
 const SLOT_COUNT := 30
-const APP_VERSION := "2.3.0"
+const APP_VERSION := "2.3.1"
 const DAY_SECONDS := 600.0     # 一个游戏日 = 10 分钟
 
 var app_version: String = APP_VERSION
